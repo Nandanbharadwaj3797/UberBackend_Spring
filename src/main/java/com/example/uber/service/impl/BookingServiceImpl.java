@@ -15,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -67,24 +68,61 @@ public class BookingServiceImpl implements BookingService {
 
     @Override
     public BookingResponse create(BookingRequest request) {
-//        Passenger passenger = passengerRepository.findById(request.getPassengerId())
-//                .orElseThrow(() -> new IllegalArgumentException("Passenger not found with id: " + request.getPassengerId()));
-//
-//        Booking newBooking = Booking.builder()
-//                .passenger(passenger)
-//                .pickupLocationLatitude(request.getPickupLocationLatitude())
-//                .pickupLocationLongitude(request.getPickupLocationLongitude())
-//                .status(Booking.BookingStatus.PENDING)
-//                .build();
-//
-//        // Raise a booking request to nearby drivers
-//
-//        List<DriverLocationDTO> nearbyDrivers = locationService.getNearbyDrivers(request.getPickupLocationLatitude(), request.getPickupLocationLongitude(), 10.0);
-//
-//
-//
-//        return bookingMapper.toResponse(bookingRepository.save(newBooking));
-            return null;
+        // Validate and fetch passenger
+        Passenger passenger = passengerRepository.findById(request.getPassengerId())
+                .orElseThrow(() -> new IllegalArgumentException("Passenger not found with id: " + request.getPassengerId()));
+
+        // Handle driver assignment if provided
+        Driver driver = null;
+        Booking.BookingStatus status = Booking.BookingStatus.PENDING;
+
+        if (request.getDriverId() != null) {
+            driver = driverRepository.findById(request.getDriverId())
+                    .orElseThrow(() -> new IllegalArgumentException("Driver not found with id: " + request.getDriverId()));
+
+            // Check if driver is available
+            if (!driver.getIsAvailable()) {
+                throw new IllegalStateException("Driver with id " + request.getDriverId() + " is not available");
+            }
+
+            // Assign driver and mark as unavailable
+            driver.setIsAvailable(false);
+            driverRepository.save(driver);
+            status = Booking.BookingStatus.CONFIRMED;
+        }
+        // // Convert latitude/longitude from Double to String
+        String pickupLat = request.getPickupLocationLatitude() != null
+                ? request.getPickupLocationLatitude().toString()
+                : null;
+        String pickupLng = request.getPickupLocationLongitude() != null
+                ? request.getPickupLocationLongitude().toString()
+                : null;
+
+        if (pickupLat == null || pickupLng == null) {
+            throw new IllegalArgumentException("Pickup location latitude and longitude are required");
+        }
+        // Set default fare if not provided
+        BigDecimal fare = request.getFare();
+        if (fare == null) {
+            fare = BigDecimal.ZERO; // Default fare, can be calculated later
+        }
+        // // Create booking
+        Booking newBooking = Booking.builder()
+                .passenger(passenger)
+                .driver(driver)
+                .pickupLocationLatitude(pickupLat)
+                .pickupLocationLongitude(pickupLng)
+                .dropoffLocation(request.getDropoffLocation())
+                .status(status)
+                .fare(fare)
+                .scheduledPickupTime(request.getScheduledPickupTime())
+                .build();
+
+        Booking savedBooking = bookingRepository.save(newBooking);
+
+        // Find the nearby drivers and then trigger an RPC to UberSocketService to notify them
+
+        return null;
     }
 
     @Override

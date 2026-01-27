@@ -30,10 +30,10 @@ public class Booking {
     private Driver driver;
 
     @Column(nullable = false)
-    private Double pickupLocationLatitude;
+    private String pickupLocationLatitude;
 
     @Column(nullable = false)
-    private Double pickupLocationLongitude;
+    private String pickupLocationLongitude;
 
     @Column(nullable = false)
     private String dropoffLocation;
