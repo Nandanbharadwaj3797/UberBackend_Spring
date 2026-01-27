@@ -17,8 +17,8 @@ public class BookingMapper {
         return Booking.builder()
                 .passenger(passenger)
                 .driver(driver)
-                .pickupLocationLatitude(request.getPickupLocationLatitude())
-                .pickupLocationLongitude(request.getPickupLocationLongitude())
+                .pickupLocationLatitude(request.getPickupLocationLatitude().toString())
+                .pickupLocationLongitude(request.getPickupLocationLongitude().toString())
                 .dropoffLocation(request.getDropoffLocation())
                 .fare(request.getFare())
                 .status(status)
@@ -33,8 +33,8 @@ public class BookingMapper {
                 .passengerName(booking.getPassenger() != null ? booking.getPassenger().getName() : null)
                 .driverId(booking.getDriver() != null ? booking.getDriver().getId() : null)
                 .driverName(booking.getDriver() != null ? booking.getDriver().getName() : null)
-                .pickupLocationLatitude(booking.getPickupLocationLatitude())
-                .pickupLocationLongitude(booking.getPickupLocationLongitude())
+                .pickupLocationLatitude(Double.parseDouble(booking.getPickupLocationLatitude()))
+                .pickupLocationLongitude(Double.parseDouble(booking.getPickupLocationLongitude()))
                 .dropoffLocation(booking.getDropoffLocation())
                 .status(booking.getStatus())
                 .fare(booking.getFare())
@@ -49,8 +49,8 @@ public class BookingMapper {
     public void updateEntity(Booking booking, BookingRequest request, Passenger passenger, Driver driver) {
         booking.setPassenger(passenger);
         booking.setDriver(driver);
-        booking.setPickupLocationLatitude(request.getPickupLocationLatitude());
-        booking.setPickupLocationLongitude(request.getPickupLocationLongitude());
+        booking.setPickupLocationLatitude(request.getPickupLocationLatitude().toString());
+        booking.setPickupLocationLongitude(request.getPickupLocationLongitude().toString());
         booking.setDropoffLocation(request.getDropoffLocation());
         booking.setFare(request.getFare());
         booking.setScheduledPickupTime(request.getScheduledPickupTime());

@@ -1,7 +1,9 @@
 package com.example.uber.service.impl;
 
+import com.example.uber.client.GrpcClient;
 import com.example.uber.dto.BookingRequest;
 import com.example.uber.dto.BookingResponse;
+import com.example.uber.dto.DriverLocationDTO;
 import com.example.uber.entity.Booking;
 import com.example.uber.entity.Driver;
 import com.example.uber.entity.Passenger;
@@ -30,6 +32,7 @@ public class BookingServiceImpl implements BookingService {
     private final DriverRepository driverRepository;
     private final LocationService locationService;
     private final BookingMapper bookingMapper;
+    private final GrpcClient grpcClient;
 
     @Override
     @Transactional(readOnly = true)
@@ -121,8 +124,11 @@ public class BookingServiceImpl implements BookingService {
         Booking savedBooking = bookingRepository.save(newBooking);
 
         // Find the nearby drivers and then trigger an RPC to UberSocketService to notify them
+        List<DriverLocationDTO> nearbyDrivers = locationService.getNearbyDrivers(Double.parseDouble(pickupLat), Double.parseDouble(pickupLng), 10.0);
 
-        return null;
+        grpcClient.notifyDriversForNewRide(pickupLat, pickupLng, Integer.parseInt(savedBooking.getId().toString()), nearbyDrivers.stream().map(DriverLocationDTO::getDriverId).collect(Collectors.toList()));
+        return bookingMapper.toResponse(savedBooking);
+
     }
 
     @Override
