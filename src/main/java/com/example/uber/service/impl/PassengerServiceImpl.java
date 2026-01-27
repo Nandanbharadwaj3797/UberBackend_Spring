@@ -1,4 +1,4 @@
-package com.example.uber.service.Impl;
+package com.example.uber.service.impl;
 
 
 import com.example.uber.dto.PassengerRequest;

@@ -1,8 +1,7 @@
-package com.example.uber.service.Impl;
+package com.example.uber.service.impl;
 
 import com.example.uber.dto.BookingRequest;
 import com.example.uber.dto.BookingResponse;
-import com.example.uber.dto.DriverLocationDTO;
 import com.example.uber.entity.Booking;
 import com.example.uber.entity.Driver;
 import com.example.uber.entity.Passenger;
@@ -16,7 +15,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
