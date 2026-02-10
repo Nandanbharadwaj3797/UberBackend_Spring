@@ -23,10 +23,10 @@ public class BookingRequest {
 
     private Long driverId;
 
-    @NotBlank(message = "Pickup location lat is required")
+    @NotNull(message = "Pickup location lat is required")
     private Double pickupLocationLatitude;
 
-    @NotBlank(message = "Pickup location long is required")
+    @NotNull(message = "Pickup location long is required")
     private Double pickupLocationLongitude;
 
     @NotBlank(message = "Dropoff location is required")

@@ -36,7 +36,7 @@ public class RedisLocationServiceImpl implements LocationService {
         GeoOperations<String, String> geoOperations = stringRedisTemplate.opsForGeo();
 
         geoOperations.add(DRIVER_GEO_OPS_KEY,
-                new RedisGeoCommands.GeoLocation<>(driverId.toString(), new Point(latitude, longitude))
+                new RedisGeoCommands.GeoLocation<>(driverId.toString(), new Point(longitude, latitude))
         );
 
         return true;
@@ -48,7 +48,7 @@ public class RedisLocationServiceImpl implements LocationService {
 
         Distance circleRadius = new Distance(radius, Metrics.KILOMETERS);
 
-        Circle circle = new Circle(new Point(latitude, longitude), circleRadius);
+        Circle circle = new Circle(new Point(longitude, latitude), circleRadius);
 
         GeoResults<GeoLocation<String>> results = geoOperations.radius(DRIVER_GEO_OPS_KEY, circle); // query redis
 
