@@ -1,6 +1,5 @@
 package com.example.uber.controller;
 
-
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
@@ -33,6 +32,5 @@ public class LocationController {
         List<DriverLocationDTO> nearbyDrivers = locationService.getNearbyDrivers(request.getLatitude(), request.getLongitude(), request.getRadius());
         return ResponseEntity.ok(nearbyDrivers);
     }
-
 
 }

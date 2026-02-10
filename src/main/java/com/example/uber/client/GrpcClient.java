@@ -17,7 +17,7 @@ import jakarta.annotation.PostConstruct;
 @Component
 public class GrpcClient {
 
-    @Value("${grpc.client.port:9090}")
+    @Value("${grpc.client.port:9091}")
     private int grpcClientPort;
 
     @Value("${grpc.client.host:localhost}")
@@ -29,7 +29,7 @@ public class GrpcClient {
 
     @PostConstruct
     public void init() {
-        channel = ManagedChannelBuilder.forAddress(grpcClientHost, grpcClientPort )
+        channel = ManagedChannelBuilder.forAddress(grpcClientHost, grpcClientPort)
                 .usePlaintext()
                 .build();
 

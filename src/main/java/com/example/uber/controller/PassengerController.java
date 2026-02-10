@@ -1,6 +1,5 @@
 package com.example.uber.controller;
 
-
 import com.example.uber.dto.PassengerRequest;
 import com.example.uber.dto.PassengerResponse;
 import com.example.uber.service.PassengerService;

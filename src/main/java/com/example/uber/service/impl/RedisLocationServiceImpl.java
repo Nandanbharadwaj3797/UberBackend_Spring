@@ -36,7 +36,7 @@ public class RedisLocationServiceImpl implements LocationService {
         GeoOperations<String, String> geoOperations = stringRedisTemplate.opsForGeo();
 
         geoOperations.add(DRIVER_GEO_OPS_KEY,
-                new RedisGeoCommands.GeoLocation<>(driverId.toString(), new Point(longitude, latitude))
+                new RedisGeoCommands.GeoLocation<>(driverId.toString(), new Point(latitude, longitude))
         );
 
         return true;
@@ -48,7 +48,7 @@ public class RedisLocationServiceImpl implements LocationService {
 
         Distance circleRadius = new Distance(radius, Metrics.KILOMETERS);
 
-        Circle circle = new Circle(new Point(longitude, latitude), circleRadius);
+        Circle circle = new Circle(new Point(latitude, longitude), circleRadius);
 
         GeoResults<GeoLocation<String>> results = geoOperations.radius(DRIVER_GEO_OPS_KEY, circle); // query redis
 
@@ -71,7 +71,8 @@ public class RedisLocationServiceImpl implements LocationService {
     }
 }
 
-/*
+
+/**
  * - Booking creation flow
  *
  *  1. User requests a booking with their lat and long coordinate
@@ -79,6 +80,7 @@ public class RedisLocationServiceImpl implements LocationService {
  *  3. System should search for nearby drivers within a radius of X kilometers
  *  4. Once found we will raise a request to the drivers UI to check if they want to accept the booking
  *  5. Which ever driver accepts the booking, we will allot that driver to the booking and update the status to confirmed.
+ *
  *  Note: During this process, while the drivers are checking the booking, the user should not be blocked, they will get a response
  * of booking is pending.
  */

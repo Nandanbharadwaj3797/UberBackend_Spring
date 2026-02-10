@@ -1,5 +1,8 @@
 package com.example.uber.configuration;
 
+import java.io.IOException;
+
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 
@@ -9,8 +12,6 @@ import io.grpc.Server;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import io.grpc.ServerBuilder;
-
-import java.io.IOException;
 
 @Configuration
 @RequiredArgsConstructor

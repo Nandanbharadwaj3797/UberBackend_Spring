@@ -13,11 +13,13 @@ import com.example.uber.repository.DriverRepository;
 import com.example.uber.repository.PassengerRepository;
 import com.example.uber.service.BookingService;
 import com.example.uber.service.LocationService;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -93,6 +95,7 @@ public class BookingServiceImpl implements BookingService {
             driverRepository.save(driver);
             status = Booking.BookingStatus.CONFIRMED;
         }
+
         // // Convert latitude/longitude from Double to String
         String pickupLat = request.getPickupLocationLatitude() != null
                 ? request.getPickupLocationLatitude().toString()
@@ -104,11 +107,13 @@ public class BookingServiceImpl implements BookingService {
         if (pickupLat == null || pickupLng == null) {
             throw new IllegalArgumentException("Pickup location latitude and longitude are required");
         }
-        // Set default fare if not provided
+
+        // // Set default fare if not provided
         BigDecimal fare = request.getFare();
         if (fare == null) {
             fare = BigDecimal.ZERO; // Default fare, can be calculated later
         }
+
         // // Create booking
         Booking newBooking = Booking.builder()
                 .passenger(passenger)
@@ -124,78 +129,110 @@ public class BookingServiceImpl implements BookingService {
         Booking savedBooking = bookingRepository.save(newBooking);
 
         // Find the nearby drivers and then trigger an RPC to UberSocketService to notify them
+
         List<DriverLocationDTO> nearbyDrivers = locationService.getNearbyDrivers(Double.parseDouble(pickupLat), Double.parseDouble(pickupLng), 10.0);
 
         grpcClient.notifyDriversForNewRide(pickupLat, pickupLng, Integer.parseInt(savedBooking.getId().toString()), nearbyDrivers.stream().map(DriverLocationDTO::getDriverId).collect(Collectors.toList()));
         return bookingMapper.toResponse(savedBooking);
-
     }
 
     @Override
     public BookingResponse update(Long id, BookingRequest request) {
-//        Booking booking = bookingRepository.findById(id)
-//                .orElseThrow(() -> new IllegalArgumentException("Booking not found with id: " + id));
-//
-//        Passenger passenger = passengerRepository.findById(request.getPassengerId())
-//                .orElseThrow(() -> new IllegalArgumentException("Passenger not found with id: " + request.getPassengerId()));
-//
-//        Driver driver = null;
-//        if (request.getDriverId() != null) {
-//            driver = driverRepository.findById(request.getDriverId())
-//                    .orElseThrow(() -> new IllegalArgumentException("Driver not found with id: " + request.getDriverId()));
-//        }
-//
-//        // Handle driver availability when updating
-//        Driver previousDriver = booking.getDriver();
-//        if (previousDriver != null && !previousDriver.equals(driver)) {
-//            previousDriver.setIsAvailable(true);
-//            driverRepository.save(previousDriver);
-//        }
-//
-//        if (driver != null && !driver.equals(previousDriver)) {
-//            if (!driver.getIsAvailable()) {
-//                throw new IllegalArgumentException("Driver with id " + request.getDriverId() + " is not available");
-//            }
-//            driver.setIsAvailable(false);
-//            driverRepository.save(driver);
-//        }
-//
-//        bookingMapper.updateEntity(booking, request, passenger, driver);
-//        Booking updatedBooking = bookingRepository.save(booking);
-//        return bookingMapper.toResponse(updatedBooking);
+        // Booking booking = bookingRepository.findById(id)
+        //         .orElseThrow(() -> new IllegalArgumentException("Booking not found with id: " + id));
+
+        // // Validate and fetch passenger if changed
+        // Passenger passenger = booking.getPassenger();
+        // if (request.getPassengerId() != null && !request.getPassengerId().equals(booking.getPassenger().getId())) {
+        //     passenger = passengerRepository.findById(request.getPassengerId())
+        //             .orElseThrow(() -> new IllegalArgumentException("Passenger not found with id: " + request.getPassengerId()));
+        // }
+
+        // // Handle driver assignment/change
+        // Driver driver = booking.getDriver();
+        // if (request.getDriverId() != null) {
+        //     if (driver == null || !request.getDriverId().equals(driver.getId())) {
+        //         // Release old driver if exists
+        //         if (driver != null) {
+        //             driver.setIsAvailable(true);
+        //             driverRepository.save(driver);
+        //         }
+
+        //         // Assign new driver
+        //         Driver newDriver = driverRepository.findById(request.getDriverId())
+        //                 .orElseThrow(() -> new IllegalArgumentException("Driver not found with id: " + request.getDriverId()));
+
+        //         if (!newDriver.getIsAvailable()) {
+        //             throw new IllegalStateException("Driver with id " + request.getDriverId() + " is not available");
+        //         }
+
+        //         newDriver.setIsAvailable(false);
+        //         driverRepository.save(newDriver);
+        //         driver = newDriver;
+
+        //         // Update status if booking was pending
+        //         if (booking.getStatus() == Booking.BookingStatus.PENDING) {
+        //             booking.setStatus(Booking.BookingStatus.CONFIRMED);
+        //         }
+        //     }
+        // }
+
+        // // Update location fields
+        // if (request.getPickupLocationLatitude() != null) {
+        //     booking.setPickupLocationLatitude(request.getPickupLocationLatitude().toString());
+        // }
+        // if (request.getPickupLocationLongitude() != null) {
+        //     booking.setPickupLocationLongitude(request.getPickupLocationLongitude().toString());
+        // }
+
+        // // Update other fields
+        // if (request.getDropoffLocation() != null) {
+        //     booking.setDropoffLocation(request.getDropoffLocation());
+        // }
+        // if (request.getFare() != null) {
+        //     booking.setFare(request.getFare());
+        // }
+        // if (request.getScheduledPickupTime() != null) {
+        //     booking.setScheduledPickupTime(request.getScheduledPickupTime());
+        // }
+
+        // booking.setPassenger(passenger);
+        // booking.setDriver(driver);
+
+        // Booking updatedBooking = bookingRepository.save(booking);
+        // return bookingMapper.toResponse(updatedBooking);
         return null;
     }
 
     @Override
     public BookingResponse updateStatus(Long id, Booking.BookingStatus status) {
-//        Booking booking = bookingRepository.findById(id)
-//                .orElseThrow(() -> new IllegalArgumentException("Booking not found with id: " + id));
-//
-//        booking.setStatus(status);
-//
-//        // Handle status-specific logic
-//        if (status == Booking.BookingStatus.IN_PROGRESS && booking.getActualPickupTime() == null) {
-//            booking.setActualPickupTime(LocalDateTime.now());
-//        } else if (status == Booking.BookingStatus.COMPLETED) {
-//            booking.setCompletedAt(LocalDateTime.now());
-//            // Release driver
-//            if (booking.getDriver() != null) {
-//                Driver driver = booking.getDriver();
-//                driver.setIsAvailable(true);
-//                driverRepository.save(driver);
-//            }
-//        } else if (status == Booking.BookingStatus.CANCELLED) {
-//            // Release driver
-//            if (booking.getDriver() != null) {
-//                Driver driver = booking.getDriver();
-//                driver.setIsAvailable(true);
-//                driverRepository.save(driver);
-//            }
-//        }
-//
-//        Booking updatedBooking = bookingRepository.save(booking);
-//        return bookingMapper.toResponse(updatedBooking);
-        return null;
+        Booking booking = bookingRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Booking not found with id: " + id));
+
+        booking.setStatus(status);
+
+        // Handle status-specific logic
+        if (status == Booking.BookingStatus.IN_PROGRESS && booking.getActualPickupTime() == null) {
+            booking.setActualPickupTime(LocalDateTime.now());
+        } else if (status == Booking.BookingStatus.COMPLETED) {
+            booking.setCompletedAt(LocalDateTime.now());
+            // Release driver
+            if (booking.getDriver() != null) {
+                Driver driver = booking.getDriver();
+                driver.setIsAvailable(true);
+                driverRepository.save(driver);
+            }
+        } else if (status == Booking.BookingStatus.CANCELLED) {
+            // Release driver
+            if (booking.getDriver() != null) {
+                Driver driver = booking.getDriver();
+                driver.setIsAvailable(true);
+                driverRepository.save(driver);
+            }
+        }
+
+        Booking updatedBooking = bookingRepository.save(booking);
+        return bookingMapper.toResponse(updatedBooking);
     }
 
     @Override

@@ -1,6 +1,5 @@
 package com.example.uber.dto;
 
-
 import com.example.uber.entity.Booking;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
