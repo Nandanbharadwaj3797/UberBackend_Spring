@@ -138,70 +138,69 @@ public class BookingServiceImpl implements BookingService {
 
     @Override
     public BookingResponse update(Long id, BookingRequest request) {
-        // Booking booking = bookingRepository.findById(id)
-        //         .orElseThrow(() -> new IllegalArgumentException("Booking not found with id: " + id));
+         Booking booking = bookingRepository.findById(id)
+                 .orElseThrow(() -> new IllegalArgumentException("Booking not found with id: " + id));
 
-        // // Validate and fetch passenger if changed
-        // Passenger passenger = booking.getPassenger();
-        // if (request.getPassengerId() != null && !request.getPassengerId().equals(booking.getPassenger().getId())) {
-        //     passenger = passengerRepository.findById(request.getPassengerId())
-        //             .orElseThrow(() -> new IllegalArgumentException("Passenger not found with id: " + request.getPassengerId()));
-        // }
+         // Validate and fetch passenger if changed
+         Passenger passenger = booking.getPassenger();
+         if (request.getPassengerId() != null && !request.getPassengerId().equals(booking.getPassenger().getId())) {
+             passenger = passengerRepository.findById(request.getPassengerId())
+                     .orElseThrow(() -> new IllegalArgumentException("Passenger not found with id: " + request.getPassengerId()));
+         }
 
-        // // Handle driver assignment/change
-        // Driver driver = booking.getDriver();
-        // if (request.getDriverId() != null) {
-        //     if (driver == null || !request.getDriverId().equals(driver.getId())) {
-        //         // Release old driver if exists
-        //         if (driver != null) {
-        //             driver.setIsAvailable(true);
-        //             driverRepository.save(driver);
-        //         }
+         // Handle driver assignment/change
+         Driver driver = booking.getDriver();
+         if (request.getDriverId() != null) {
+             if (driver == null || !request.getDriverId().equals(driver.getId())) {
+                 // Release old driver if exists
+                 if (driver != null) {
+                     driver.setIsAvailable(true);
+                     driverRepository.save(driver);
+                 }
 
-        //         // Assign new driver
-        //         Driver newDriver = driverRepository.findById(request.getDriverId())
-        //                 .orElseThrow(() -> new IllegalArgumentException("Driver not found with id: " + request.getDriverId()));
+                 // Assign new driver
+                 Driver newDriver = driverRepository.findById(request.getDriverId())
+                         .orElseThrow(() -> new IllegalArgumentException("Driver not found with id: " + request.getDriverId()));
 
-        //         if (!newDriver.getIsAvailable()) {
-        //             throw new IllegalStateException("Driver with id " + request.getDriverId() + " is not available");
-        //         }
+                 if (!newDriver.getIsAvailable()) {
+                     throw new IllegalStateException("Driver with id " + request.getDriverId() + " is not available");
+                 }
 
-        //         newDriver.setIsAvailable(false);
-        //         driverRepository.save(newDriver);
-        //         driver = newDriver;
+                 newDriver.setIsAvailable(false);
+                 driverRepository.save(newDriver);
+                 driver = newDriver;
 
-        //         // Update status if booking was pending
-        //         if (booking.getStatus() == Booking.BookingStatus.PENDING) {
-        //             booking.setStatus(Booking.BookingStatus.CONFIRMED);
-        //         }
-        //     }
-        // }
+                 // Update status if booking was pending
+                 if (booking.getStatus() == Booking.BookingStatus.PENDING) {
+                     booking.setStatus(Booking.BookingStatus.CONFIRMED);
+                 }
+             }
+         }
 
-        // // Update location fields
-        // if (request.getPickupLocationLatitude() != null) {
-        //     booking.setPickupLocationLatitude(request.getPickupLocationLatitude().toString());
-        // }
-        // if (request.getPickupLocationLongitude() != null) {
-        //     booking.setPickupLocationLongitude(request.getPickupLocationLongitude().toString());
-        // }
+         // Update location fields
+         if (request.getPickupLocationLatitude() != null) {
+             booking.setPickupLocationLatitude(request.getPickupLocationLatitude().toString());
+         }
+         if (request.getPickupLocationLongitude() != null) {
+             booking.setPickupLocationLongitude(request.getPickupLocationLongitude().toString());
+         }
 
-        // // Update other fields
-        // if (request.getDropoffLocation() != null) {
-        //     booking.setDropoffLocation(request.getDropoffLocation());
-        // }
-        // if (request.getFare() != null) {
-        //     booking.setFare(request.getFare());
-        // }
-        // if (request.getScheduledPickupTime() != null) {
-        //     booking.setScheduledPickupTime(request.getScheduledPickupTime());
-        // }
+         // Update other fields
+         if (request.getDropoffLocation() != null) {
+             booking.setDropoffLocation(request.getDropoffLocation());
+         }
+         if (request.getFare() != null) {
+             booking.setFare(request.getFare());
+         }
+         if (request.getScheduledPickupTime() != null) {
+             booking.setScheduledPickupTime(request.getScheduledPickupTime());
+         }
 
-        // booking.setPassenger(passenger);
-        // booking.setDriver(driver);
+         booking.setPassenger(passenger);
+         booking.setDriver(driver);
 
-        // Booking updatedBooking = bookingRepository.save(booking);
-        // return bookingMapper.toResponse(updatedBooking);
-        return null;
+         Booking updatedBooking = bookingRepository.save(booking);
+         return bookingMapper.toResponse(updatedBooking);
     }
 
     @Override
